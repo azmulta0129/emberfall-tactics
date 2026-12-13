@@ -614,7 +614,47 @@ if (typeof document !== 'undefined'){
     }
   });
 
+  /* Deterministic screenshot states (?shot=start|play|end); normal play is unchanged. */
+  function setupShot(){
+    const shot = new URLSearchParams(location.search).get('shot')
+      || new URLSearchParams(location.hash.slice(1)).get('shot');
+    if (!shot || shot === 'start') return;
+    const place = (name, x, y, hp, acted=false) => {
+      const u = units.find(v => v.name === name);
+      u.x = x; u.y = y; u.hp = hp; u.acted = acted;
+      return u;
+    };
+    if (shot === 'play'){
+      turn = 2;
+      place('Aria',4,3,21); place('Bryn',3,5,16); place('Cato',5,6,18);
+      place('Dove',3,3,20); place('Elin',5,4,19,true);
+      place('Gorath',7,3,22); place('Hask',6,5,19); place('Ilya',8,2,18);
+      place('Joren',7,6,14); place('Kessa',8,5,20); place('Morg',7,1,26);
+      log('Elin strikes Joren for 6 damage.', 'good');
+      log('Hask hits Aria for 7 damage.', 'bad');
+      log('— Your turn 2 —', 'sys');
+      const cato = units.find(u => u.name === 'Cato');
+      selectedId = cato.id; mode = 'move'; prevPos = {x:cato.x, y:cato.y};
+      moved = false; cursor = {x:cato.x, y:cato.y};
+    } else if (shot === 'end'){
+      turn = 4;
+      place('Aria',5,3,14); place('Bryn',3,5,11,true); place('Cato',4,6,9);
+      place('Dove',3,3,17,true); place('Elin',6,4,12);
+      place('Gorath',7,3,9); place('Hask',6,5,7); place('Ilya',8,2,0);
+      place('Joren',7,6,5); place('Kessa',8,5,13); place('Morg',7,1,0);
+      log('Cato\'s fireball splashes Hask and Joren!', 'good');
+      log('Dove heals Aria for 10 HP.', 'good');
+      log('Gorath hits Aria for 8 damage.', 'bad');
+      log('— Your turn 4 —', 'sys');
+      const aria = units.find(u => u.name === 'Aria');
+      selectedId = aria.id; mode = 'move'; prevPos = {x:aria.x, y:aria.y};
+      moved = false; cursor = {x:aria.x, y:aria.y};
+    }
+    render();
+  }
+
   init();
+  setupShot();
 }
 </script>
 </body>
